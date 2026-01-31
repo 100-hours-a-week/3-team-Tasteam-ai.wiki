@@ -1,4 +1,4 @@
-Trouble Shooting
+# Trouble Shooting
 
 [comparison_display LLM 변동성 제어](https://github.com/100-hours-a-week/3-team-Tasteam-ai/wiki/comparison_display-LLM-%EB%B3%80%EB%8F%99%EC%84%B1-%EC%A0%9C%EC%96%B4)
   
