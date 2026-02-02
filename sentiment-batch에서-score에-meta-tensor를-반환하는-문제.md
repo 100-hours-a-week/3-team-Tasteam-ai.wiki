@@ -1,3 +1,7 @@
+Q. sentiment batch에서 score에 meta tensor를 반환
+
+A.
+
 원인
 • 0|21: Tensor. item) cannot be called on meta tensors
 • HuggingFace 파이프라인에서 meta tensor(실제 값이 없는 placeholder)에 - item()
