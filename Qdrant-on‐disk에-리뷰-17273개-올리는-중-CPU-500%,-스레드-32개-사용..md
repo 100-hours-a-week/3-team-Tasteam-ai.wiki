@@ -2,7 +2,7 @@
 
 ---
 
-## 왜 “벡터 DB on-disk 업로드”가 Python CPU 500%, 스레드 32개가 되나?
+## 왜 “Qdrant on-disk 업로드”가 Python CPU 500%, 스레드 32개가 되나?
 
 ### 핵심
 
