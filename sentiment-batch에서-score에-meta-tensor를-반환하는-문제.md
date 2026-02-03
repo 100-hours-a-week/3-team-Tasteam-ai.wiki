@@ -91,3 +91,141 @@ class SentimentAnalyzer:
             all_results.extend(outputs)
         
         return all_results
+
+---
+
+바로 위 해결책은 임시 해결책이었지만, 몇번 실행하니 다시 문제 발생.
+
+최종 해결
+
+문제
+
+단일 요청은 되는데 병렬 처리에서만 문제가 발생
+
+아주 좋은 질문입니다! 이게 핵심 단서네요. 단일 요청은 되는데 병렬 처리에서만 문제가 발생한다면, 이는 **쓰레드 안전성(thread safety)** 문제입니다.
+
+## 원인 분석
+
+```python
+hf_result = await asyncio.to_thread(
+    self._classify_with_hf_only, reviews
+)
+```
+
+`asyncio.to_thread`는 별도의 쓰레드에서 실행되는데, 문제는:
+
+1. **`_get_sentiment_pipeline()`이 매번 호출될 때마다 새로운 모델을 로드**하려고 시도
+2. **여러 쓰레드에서 동시에 모델을 로드**하려고 하면 transformers 라이브러리 내부에서 meta tensor 상태 충돌 발생
+3. 특히 `from_pretrained()`가 쓰레드 안전하지 않은 방식으로 동작
+
+## 해결 방법: 싱글톤 패턴으로 모델 재사용
+
+```python
+import threading
+from typing import Optional
+
+class SentimentAnalyzer:
+    def __init__(self):
+        # ... 기존 초기화 코드 ...
+        self._pipeline = None
+        self._pipeline_lock = threading.Lock()  # 쓰레드 락 추가
+    
+    def _get_sentiment_pipeline(self):
+        """쓰레드 안전한 파이프라인 싱글톤"""
+        if self._pipeline is None:
+            with self._pipeline_lock:  # 락으로 보호
+                # Double-checked locking
+                if self._pipeline is None:
+                    from transformers import pipeline
+                    import torch
+                    
+                    device = 0 if torch.cuda.is_available() else -1
+                    
+                    self._pipeline = pipeline(
+                        'sentiment-analysis',
+                        model=self.model_name,
+                        device=device
+                    )
+        
+        return self._pipeline
+    
+    def _classify_with_hf_only(self, reviews: List[str]) -> List[Dict]:
+        """HuggingFace 모델만 사용하여 감성 분석"""
+        if not reviews:
+            return []
+        
+        # 파이프라인 한 번만 로드
+        pipe = self._get_sentiment_pipeline()
+        
+        all_results = []
+        batch_size = 32
+        
+        for i in range(0, len(reviews), batch_size):
+            batch = reviews[i:i + batch_size]
+            outputs = pipe(batch, top_k=None)
+            all_results.extend(outputs)
+        
+        return all_results
+```
+
+## 더 나은 해결책: 클래스 변수로 완전한 싱글톤
+
+```python
+class SentimentAnalyzer:
+    # 클래스 레벨에서 공유
+    _shared_pipeline = None
+    _shared_lock = threading.Lock()
+    
+    def __init__(self):
+        # ... 기존 초기화 코드 ...
+    
+    @classmethod
+    def _get_sentiment_pipeline(cls):
+        """전역 싱글톤 파이프라인"""
+        if cls._shared_pipeline is None:
+            with cls._shared_lock:
+                if cls._shared_pipeline is None:
+                    from transformers import pipeline
+                    import torch
+                    
+                    device = 0 if torch.cuda.is_available() else -1
+                    
+                    cls._shared_pipeline = pipeline(
+                        'sentiment-analysis',
+                        model='matthewburke/korean_sentiment',  # 또는 self.model_name
+                        device=device
+                    )
+        
+        return cls._shared_pipeline
+    
+    def _classify_with_hf_only(self, reviews: List[str]) -> List[Dict]:
+        """HuggingFace 모델만 사용하여 감성 분석"""
+        if not reviews:
+            return []
+        
+        pipe = self._get_sentiment_pipeline()
+        
+        all_results = []
+        batch_size = 32
+        
+        for i in range(0, len(reviews), batch_size):
+            batch = reviews[i:i + batch_size]
+            outputs = pipe(batch, top_k=None)
+            all_results.extend(outputs)
+        
+        return all_results
+```
+
+## 왜 이렇게 해야 하는가?
+
+**이전 코드의 문제:**
+- 매 요청마다 `_get_sentiment_pipeline()` 호출
+- 병렬 요청 시 여러 쓰레드가 **동시에** `from_pretrained()` 호출
+- transformers 라이브러리의 내부 상태가 꼬이면서 meta tensor 오류 발생
+
+**수정된 코드:**
+- 모델을 **한 번만** 로드
+- 모든 요청이 **같은 파이프라인 인스턴스** 공유
+- 락(lock)으로 동시 초기화 방지
+
+이렇게 수정하면 병렬 처리에서도 문제없이 작동할 것입니다!
