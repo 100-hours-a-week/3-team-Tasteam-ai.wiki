@@ -1,4 +1,4 @@
-Q. Qdrant에서 disk_storage에 리뷰 17273개 올리는데 CPU 500%, 스레드 32개 사용. 왜지?
+Q. Qdrant에서 disk에 리뷰 17273개 올리는데 CPU 500%, 스레드 32개 사용. 왜지?
 
 A.
 
