@@ -3,6 +3,10 @@ Q. sentiment batch에서 score에 meta tensor를 반환
         "sentiment": "{\"code\":500,\"message\":\"배치 감성 분석 중 오류 발생: Tensor.item() cannot be called on meta tensors\",\"details\":\"배치 감성 분석 중 오류 발생: Tensor.item() cannot be called on meta tensors\",\"request_id\":\"f1bd130e-3da8-4207-8d68-70303b4cd0e9\"}"
 ```
 
+---
+
+## 첫번째 해결책
+
 A.
 
 원인
@@ -31,6 +35,8 @@ o_float (ran_score) 사용하도록 변경
 ☆/vector/upLoad)가 제대로 된 뒤에 다시 실행해 보시면, 리뷰가 많은 레스토랑부터는 요 약/비교가 채워질 가능성이 큽니다.
 
 ---
+
+## 두번째 해결책
 
 원인
 
@@ -93,6 +99,8 @@ class SentimentAnalyzer:
         return all_results
 
 ---
+
+## 마지막 해결책
 
 바로 위 해결책은 임시 해결책이었지만, 몇번 실행하니 다시 문제 발생.
 
