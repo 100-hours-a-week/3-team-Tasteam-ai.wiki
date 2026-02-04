@@ -1,7 +1,8 @@
 # API
 
-[AI](https://github.com/100-hours-a-week/3-team-Tasteam-ai/wiki/API-%EC%9A%94%EC%B2%AD-%EC%9D%91%EB%8B%B5,-DTO)
+### API 요청/응답
 
+[API 요청/응답, DTO](https://github.com/100-hours-a-week/3-team-Tasteam-ai/wiki/API-%EC%9A%94%EC%B2%AD-%EC%9D%91%EB%8B%B5,-DTO)
 
 ---
 
