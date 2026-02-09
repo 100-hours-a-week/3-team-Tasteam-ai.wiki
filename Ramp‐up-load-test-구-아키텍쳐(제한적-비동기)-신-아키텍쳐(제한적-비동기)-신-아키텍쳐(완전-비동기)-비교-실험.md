@@ -1,4 +1,4 @@
-## 측정 메트릭 (Prometheous dashboard 지표)
+## 측정 메트릭 (Prometheus dashboard 지표)
 
 ```bash
 {
