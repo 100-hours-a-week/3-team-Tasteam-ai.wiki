@@ -331,6 +331,9 @@
 |------|------|
 | `COLLECTION_NAME` | 리뷰 컬렉션 이름 |
 | `QDRANT_URL` | `:memory:`, `http://...`, on-disk 경로 |
+| `DENSE_PREFETCH_LIMIT` | 하이브리드 Dense prefetch 개수 (기본 200). **Summary·Vector API 공통.** |
+| `SPARSE_PREFETCH_LIMIT` | 하이브리드 Sparse prefetch 개수 (기본 300). **Summary·Vector API 공통.** |
+| `FALLBACK_MIN_SCORE` | 폴백(Dense만) 경로 최소 유사도 (기본 0.2). **Summary·Vector API 공통.** |
 | `ALL_AVERAGE_ASPECT_DATA_PATH` | Comparison 전체 평균용 파일 (TSV/JSON) |
 | `COMPARISON_ASYNC` | Comparison LLM: true면 service/price 병렬(asyncio.gather), false면 순차(기본값) |
 | `SUMMARY_SEARCH_ASYNC` | Summary 배치: aspect(service/price/food) 서치 병렬 |
