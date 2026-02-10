@@ -546,7 +546,8 @@
 
 - 검색: **하이브리드 통일** (Dense prefetch **dense_prefetch_limit**(기본 200), Sparse prefetch **sparse_prefetch_limit**(기본 300) → RRF → 최종 limit개).
 - **폴백**(단일 벡터/Sparse 실패 등): Dense만 사용. **fallback_min_score**: 폴백 경로 최소 유사도 (0.0~1.0, 기본 0.2).
-- 요청: **limit**: 반환할 최대 개수 (1~100, 기본 3). **dense_prefetch_limit**: Dense prefetch 개수 (1~2000, 기본 200). **sparse_prefetch_limit**: Sparse prefetch 개수 (1~2000, 기본 300). **fallback_min_score**: 폴백 경로에서만 적용.
+- 요청: **limit**: 반환할 최대 개수 (1-100, 기본 3). **dense_prefetch_limit**: Dense prefetch 개수 (1-2000, 기본 200).  
+**sparse_prefetch_limit**: Sparse prefetch 개수 (1~2000, 기본 300). **fallback_min_score**: 폴백 경로에서만 적용.  
 
 ```json
 // 요청 (limit: 1~100 기본 3, dense/sparse_prefetch_limit: 1~2000 기본 200/300, fallback_min_score: 폴백만)
